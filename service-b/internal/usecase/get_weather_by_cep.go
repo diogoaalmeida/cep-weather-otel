@@ -4,7 +4,10 @@ import (
 	"context"
 
 	"github.com/diogoaalmeida/cep-weather-otel/service-b/internal/entity"
+	"go.opentelemetry.io/otel"
 )
+
+var tracer = otel.Tracer("github.com/diogoaalmeida/cep-weather-otel/service-b/internal/usecase")
 
 type Location struct {
 	City string
@@ -35,12 +38,16 @@ func (uc *GetWeatherByCEPUseCase) Execute(ctx context.Context, cep string) (enti
 		return entity.Weather{}, entity.ErrInvalidZipcode
 	}
 
-	location, err := uc.LocationFinder.Find(ctx, cep)
+	locationCtx, locationSpan := tracer.Start(ctx, "cep-lookup")
+	location, err := uc.LocationFinder.Find(locationCtx, cep)
+	locationSpan.End()
 	if err != nil {
 		return entity.Weather{}, err
 	}
 
-	tempC, err := uc.WeatherFinder.FindByCity(ctx, location.City)
+	weatherCtx, weatherSpan := tracer.Start(ctx, "weather-lookup")
+	tempC, err := uc.WeatherFinder.FindByCity(weatherCtx, location.City)
+	weatherSpan.End()
 	if err != nil {
 		return entity.Weather{}, err
 	}
