@@ -1,0 +1,23 @@
+### valid cep
+POST http://localhost:8080/cep
+Content-Type: application/json
+
+{"cep":"01310100"}
+
+### bad format
+POST http://localhost:8080/cep
+Content-Type: application/json
+
+{"cep":"123"}
+
+### cep as a number instead of a string
+POST http://localhost:8080/cep
+Content-Type: application/json
+
+{"cep":29902555}
+
+### cep not found
+POST http://localhost:8080/cep
+Content-Type: application/json
+
+{"cep":"99999999"}
